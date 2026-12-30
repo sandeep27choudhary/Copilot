@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+/* Objective motion check on a rendered video: node qa.cjs video.mp4 [--cuts 1.2,3.4]
+ * POP     one frame differs far more than both neighbours: a discontinuous curve or a missing key.
+ * JUDDER  motion alternates big/small/big: duplicated frames or stepped time where it should be smooth.
+ * FREEZE  nothing moves for over 0.4 s: the shot has died. Add breathing, drift or a held-pose moving hold. */
+const { spawnSync } = require('child_process'); const f = process.argv[2], ci = process.argv.indexOf('--cuts'), cuts = ci > 0 ? process.argv[ci + 1].split(',').map(Number) : [];
+const probe = JSON.parse(spawnSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', f]).stdout); const v = probe.streams.find((s) => s.codec_type === 'video'), a = probe.streams.find((s) => s.codec_type === 'audio'); const [p, q] = v.r_frame_rate.split('/').map(Number), fps = p / q;
+const w = 90, h = Math.round((w * v.height) / v.width), raw = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', f, '-vf', `scale=${w}:${h}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 }).stdout, N = Math.floor(raw.length / (w * h)), d = [0];
+for (let i = 1; i < N; i++) { let s = 0; for (let k = 0; k < w * h; k++) s += Math.abs(raw[i * w * h + k] - raw[(i - 1) * w * h + k]); d.push(s / (w * h)); }
+const near = (t) => cuts.some((c) => Math.abs(c - t) < 0.06), issues = []; for (let i = 2; i < N - 1; i++) { const m = Math.max(d[i - 1], d[i + 1]); if (d[i] > 3 && d[i] > 2.5 * m && !near(i / fps)) issues.push(`POP     ${(i / fps).toFixed(2)}s  change ${d[i].toFixed(1)} against ${m.toFixed(1)} beside it`); }
+for (let i = 4, last = -1; i < N - 4; i++) { let alt = 0; for (let k = -3; k <= 3; k++) { const s = d[i + k] - d[i + k - 1]; if (Math.abs(s) > 0.35 * Math.max(d[i + k], d[i + k - 1]) && Math.max(d[i + k], d[i + k - 1]) > 0.8 && Math.sign(s) === (k % 2 ? 1 : -1) * Math.sign(d[i] - d[i - 1] || 1)) alt++; } if (alt >= 6 && i / fps - last > 0.5) { last = i / fps; issues.push(`JUDDER  ${last.toFixed(2)}s`); } }
+/* Film grain moves every pixel a little, so "still" is judged against the quietest frames. */
+const lo = Math.max(0.04, [...d].sort((x, y) => x - y)[Math.floor(N * 0.02)] * 1.05); for (let i = 1, s = -1; i <= N; i++) { if (i < N && d[i] <= lo) { if (s < 0) s = i; } else { if (s > 0 && (i - s) / fps > 0.4) issues.push(`FREEZE  ${(s / fps).toFixed(2)}-${(i / fps).toFixed(2)}s`); s = -1; } }
+const bars = ' ▁▂▃▄▅▆▇█', cols = 100, mx = Math.max(...d); console.log(`${v.width}x${v.height} ${fps} fps ${N} frames ${(N / fps).toFixed(2)}s, audio: ${a ? a.codec_name : 'NONE'}`); console.log('motion |' + Array.from({ length: cols }, (_, c) => { const seg = d.slice(Math.floor((c * N) / cols), Math.floor(((c + 1) * N) / cols) || 1); return bars[Math.ceil(8 * Math.sqrt(Math.max(0, ...seg) / mx))]; }).join('') + '|');
+let l = 0; const n0 = N - 1; for (let k = 0; k < w * h; k++) l += Math.abs(raw[n0 * w * h + k] - raw[k]); console.log(`loop seam: last frame differs from first by ${(l / (w * h)).toFixed(1)} (under 2 = seamless)`);
+console.log(issues.length ? issues.join('\n') : 'No pops, judder or freezes.'); process.exitCode = issues.length ? 2 : 0;
