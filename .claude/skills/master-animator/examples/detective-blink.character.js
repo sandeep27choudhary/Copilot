@@ -5,6 +5,8 @@
  *   head {x,y,rot}  offset from the neck; drive with K.follow so the head arrives late
  *   tail {x,y}      hem offset; drive with K.follow so the coat arrives last
  *   handL, handR    [x,y] hand targets in body space (IK solves elbows)
+ *   flare           0..1 opens the coat like a parachute
+ *   propL, propR    fn(ctx) drawn in that hand, origin at the wrist, unrotated
  *   legs            0 standing .. 1 tucked for a jump
  *   look [x,y]      -1..1, slides the cursor across the face like a pupil
  *   face            {from, to, u}: glyph morph; on: 0..1 cursor brightness } */
@@ -31,10 +33,10 @@ window.drawFace = (ctx, { face = { from: '|', to: '|', u: 1 }, look = [0, 0], on
   const main = (c) => K.trace(c, p, false); ctx.globalAlpha = 0.05; ctx.strokeStyle = '#fff'; ctx.lineWidth = 25; ctx.lineCap = ctx.lineJoin = 'round'; main(ctx); ctx.stroke(); ctx.globalAlpha = on;
   K.glow(ctx, main, { width: 26, radius: 62, power: on }); ctx.strokeStyle = '#ffeec2'; ctx.lineWidth = 25; main(ctx); ctx.stroke(); ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 14; ctx.stroke();
   if (d[2] > 0.3) { ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, K.TAU); ctx.fillStyle = '#ffeec2'; ctx.fill(); ctx.beginPath(); ctx.arc(d[0], d[1], d[2] * 0.6, 0, K.TAU); ctx.fillStyle = '#fffaf0'; ctx.fill(); } ctx.restore(); };
-window.drawBlink = (ctx, t, P = {}) => { const { sx = 1, sy = 1, lean = 0, head = { x: 0, y: 0, rot: 0 }, tail = { x: 0, y: 0 }, handL = [-150, -215], handR = [150, -215], legs = 0 } = P; ctx.save(); ctx.scale(sx, sy);
+window.drawBlink = (ctx, t, P = {}) => { const { sx = 1, sy = 1, lean = 0, head = { x: 0, y: 0, rot: 0 }, tail = { x: 0, y: 0 }, handL = [-150, -215], handR = [150, -215], legs = 0, flare = 0 } = P; ctx.save(); ctx.scale(sx, sy);
   for (const s of [-1, 1]) { const fx = s * K.lerp(56, 40, legs) - tail.x * 0.12, fy = -legs * 34; K.cut(ctx, K.rectPts(fx - 25, -130, 50, 118 + fy, 8), { fill: INK, edgeW: 4, seed: 40 + s, amp: 1 }); ctx.save(); ctx.translate(fx + s * 12, fy - 18); ctx.rotate(s * legs * 0.5); K.cut(ctx, K.smooth([[-44, 16], [-40, -10], [-8, -22], [26, -16], [48, 4], [46, 17]].map(([x, y]) => [x * s, y]), true, 5), { fill: INK, edgeW: 4, seed: 44 + s, amp: 1 }); ctx.restore(); }
   ctx.translate(0, -100); ctx.rotate(lean); ctx.translate(0, 100);
-  const h = (x, y, w) => [x + tail.x * w, y + tail.y * w * (0.6 + 0.4 * Math.abs(x) / 180) + 7 * K.noise(x * 0.02 + tail.x * 0.03, 3)];
+  const h = (x, y, w) => [x * (1 + 0.55 * flare * w * w) + tail.x * w, y - flare * 92 * w * (Math.abs(x) / 186) ** 1.5 + tail.y * w * (0.6 + 0.4 * Math.abs(x) / 180) + 7 * K.noise(x * 0.02 + tail.x * 0.03, 3)];
   const L = K.smooth([[-92, -412], [-124, -372], [-126, -300], [-122, -245], h(-146, -170, 0.45), h(-186, -82, 1)], false, 7), R = K.smooth([[92, -412], [124, -372], [126, -300], [122, -245], h(146, -170, 0.45), h(186, -82, 1)], false, 7).reverse();
   const hem = K.smooth([h(-186, -82, 1), h(-120, -68, 1.06), h(-50, -76, 1.05), h(-6, -64, 1.08), h(60, -76, 1.05), h(125, -66, 1.04), h(186, -82, 1)], false, 6);
   K.cut(ctx, [...L, ...hem, ...R], { fill: COAT, seed: 11, shadow: [10, 16, 0.4], edgeW: 5, amp: 2 });
@@ -47,5 +49,5 @@ window.drawBlink = (ctx, t, P = {}) => { const { sx = 1, sy = 1, lean = 0, head 
   ctx.save(); ctx.translate(head.x, -408 + head.y); ctx.rotate(head.rot); K.cut(ctx, K.rectPts(-137, -236, 274, 240, 66), { fill: INK, edgeW: 6, seed: 51, shadow: [10, 16, 0.42], fibre: 0.2, amp: 1.6 });
   const g = ctx.createRadialGradient((P.look?.[0] || 0) * 52, -118, 10, 0, -118, 150); g.addColorStop(0, `rgba(255,205,120,${0.2 * (P.on ?? 1)})`); g.addColorStop(1, 'rgba(255,205,120,0)'); ctx.save(); K.trace(ctx, K.rectPts(-135, -234, 270, 236, 64)); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(-140, -240, 280, 250); ctx.translate(0, -118); drawFace(ctx, P); ctx.restore(); ctx.restore();
   for (const s of [-1, 1]) K.cut(ctx, K.smooth([[s * 20, -388], [s * 70, -402], [s * 132, -452 + head.y * 0.3], [s * 146, -416], [s * 122, -368], [s * 62, -352]], true, 5), { fill: COAT, edgeW: 4, shadow: [4, 8, 0.36], seed: 61 + s });
-  limb(ctx, 112, -368, handR[0], handR[1], -1); limb(ctx, -112, -368, handL[0], handL[1], 1); ctx.restore(); };
+  for (const [s, hand, prop] of [[1, handR, P.propR], [-1, handL, P.propL]]) { if (prop) { const k = K.ik(s * 112, -368, hand[0], hand[1], 98, 96, -s); ctx.save(); ctx.translate(k.hx, k.hy); prop(ctx); ctx.restore(); } limb(ctx, s * 112, -368, hand[0], hand[1], -s); } ctx.restore(); };
 })();

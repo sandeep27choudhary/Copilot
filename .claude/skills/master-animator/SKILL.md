@@ -18,6 +18,7 @@ Smoothness alone looks like a screensaver. What reads as "a great animator made 
 | `references/kit.md` | Before writing a scene. The engine API with idioms and traps. |
 | `assets/starter.js` | Starting a new scene in a new style. Copy it. |
 | `examples/case-001.js` | You want to see a complete 14 s one-shot, or are making a Detective Blink video. |
+| `examples/blink-world.js` | Any Detective Blink video. The reusable set: board, light, string, pins, clue cards, stamp, captions, leaps. |
 | `examples/detective-blink.character.js` | Reusing Blink, or building any other rig the same way. |
 
 ## Workflow
@@ -44,14 +45,14 @@ List beats with times: action, camera, sound, caption, and the feeling. For vert
 
 Put big hits on a beat grid (120 bpm = every 0.5 s). Picture and sound then lock together with no editing.
 
-If the video states facts, check them first, and tell the user what you could not confirm.
+If the video states facts, check them first, and tell the user what you could not confirm. Read every caption **alone**, as a screenshot would show it: a sentence split across two captions can leave a false claim on screen. Put unknowns as questions.
 
 ### 3. Block it
 Copy `assets/starter.js` into the user's project and build key poses, the camera path and flat shapes. Then look:
 ```bash
 node <skill>/scripts/render.cjs scene.js sheet.jpg --sheet 24
 ```
-Open the sheet and test every thumbnail: *is it obvious what to look at? does it read in silhouette? is anything important clipped, covered or behind a caption?* Fix staging now. Polish never rescues bad staging.
+Open the sheet and test every thumbnail: *is it obvious what to look at? does it read in silhouette? is anything important clipped, covered or behind a caption? is a hand or prop crossing the face?* Fix staging now. Polish never rescues bad staging.
 
 ### 4. Animate
 Add, in this order: anticipation and overshoot on hero actions; arcs; follow-through (`K.follow`) on anything soft or heavy; squash and stretch; blinks and breathing; particles and texture last. Inspect each important action as consecutive frames, the way animators flip drawings:
@@ -65,7 +66,7 @@ View 3 or 4 full-size stills with `--at`. Push the background back (lower contra
 
 ### 6. Prove it, then deliver
 ```bash
-node <skill>/scripts/render.cjs scene.js out.mp4        # full quality, slow: about 0.25 s per 1080x1920 frame on 4 cores
+node <skill>/scripts/render.cjs scene.js out.mp4        # full quality, slow: about 0.15 s per 1080x1920 frame on 4 cores, so run it in the background
 node <skill>/scripts/qa.cjs out.mp4                     # pops, judder, freezes, loop seam
 ```
 Preview timing with `--draft` and re-check a fix with `--from`/`--to` before paying for a full render. Fix every QA issue or be able to say why it is intended (pass real cuts with `--cuts 1.2,3.4`). Look at a strip around the biggest impact in the **final** file: double images there mean a motion started instantly. You cannot hear the result, so say that sound was checked by measurement and not by ear.
@@ -85,4 +86,4 @@ Before delivering, be honest about these. If one fails, go back.
 
 ## Detective Blink series
 
-Blink is a noir paper-cutout detective whose face is a text cursor. Include `detective-blink.character.js`, call `drawBlink`, and keep: torn paper world, only his face glows (the string may glow at the reveal), cream/black/mustard with red as evidence only, captions typed by a cursor, CASE number stamp, a string that links the clues into a **meaningful shape**, and an ending that dives back into his face to loop. Change the shape and the staging in each case. Repeating the question mark would kill the surprise.
+Blink is a noir paper-cutout detective whose face is a text cursor. Put each case in `videos/case-NNN/scene.js`, start it with `//@include` of `examples/blink-world.js` (which brings the character), and read `videos/case-001/scene.js` if it exists: it is the full-length model, with Blink travelling between clues. `examples/case-001.js` is the short version. Keep: torn paper world, only his face glows (the string may glow at the reveal), cream/black/mustard with red as evidence only, captions typed by a cursor, CASE number stamp, a string that links the clues into a **meaningful shape**, and an ending that dives back into his face to loop. Change the shape and the staging in each case. Repeating the question mark would kill the surprise.

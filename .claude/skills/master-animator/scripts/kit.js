@@ -152,7 +152,7 @@ let S = null, main, acc, grain, probe;
 const autoSamples = (t, fps) => { const k = 90 / S.width, w = 90, h = Math.round(S.height * k), keep = K.ss; probe = probe || K.canvas(w, h); const g = probe.getContext('2d', { willReadFrequently: true }); K.ss = k;
   const shot = (q) => { g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = S.background || '#000'; g.fillRect(0, 0, S.width, S.height); g.save(); S.draw(g, Math.max(0, q), K); g.restore(); return g.getImageData(0, 0, w, h).data; };
   const a = shot(t - S.shutter / fps / 2), b = shot(t + S.shutter / fps / 2), hist = new Uint32Array(256); K.ss = keep; for (let i = 1; i < a.length; i += 4) hist[Math.abs(a[i] - b[i])]++;
-  let n = 0, d = 255; const top = w * h * 0.004; while (d > 0 && (n += hist[d]) < top) d--; return d < 2 ? 2 : Math.min(14, 4 + Math.round(d / 4)); };
+  let n = 0, d = 255; const top = w * h * 0.004; while (d > 0 && (n += hist[d]) < top) d--; return d < 2 ? 2 : Math.min(14, 3 + Math.round(d / 12)); };   // a 12 px smear needs about 10 samples, a 3 px drift only 4
 window.defineScene = (s) => { S = window.__scene = { width: 1080, height: 1920, fps: 60, shutter: 0.5, samples: 'auto', grain: 0.05, vignette: 0.35, cues: [], cuts: [], ...s }; window.__duration = S.duration; };
 window.__setup = async (scale) => { K.ss = scale; const w = Math.round(S.width * scale), h = Math.round(S.height * scale); main = K.canvas(w, h); acc = K.canvas(w, h);
   await document.fonts.ready; if (S.setup) await S.setup(K); const c = K.canvas(256, 256), g = c.getContext('2d'), im = g.createImageData(256, 256), r = K.rng(5);

@@ -57,7 +57,8 @@ Living things move on arcs. A hand travelling between two keys needs a midpoint 
 ## Staging
 - One focal point per beat: the brightest, sharpest, most saturated, or only moving thing. Never two.
 - Squint test: subject and background need clearly different values.
-- Vertical safe area at 1080x1920: keep faces and text inside x 60-960, y 220-1500. App buttons cover the right edge and the bottom.
+- Vertical safe area at 1080x1920: keep faces and text inside x 60-960, y 220-1500. App buttons cover the right edge and the bottom. A reliable layout is clue on top, character's face below it, caption at y 1410.
+- Longer than 20 s: keep the character in every scene, give them one job per clue, and alternate medium shots with punch-ins so the scale changes every 2-3 s.
 - Backgrounds: rich in detail, poor in contrast.
 
 ## Impact recipe
@@ -82,4 +83,5 @@ At most 3-4 words per line and 2 lines. Leave a finished line up for at least 0.
 | Busy | Two focal points, high-contrast background | Dim and blur everything but one thing |
 | Strobing | Fast motion with too few blur samples | `--samples 16` |
 | Double image | Value jumps inside one frame | Ramp it over 0.02-0.03 s |
+| Hit lands late | `K.follow` on a hand lags about 0.05 s | Key the strike 0.05 s before the contact cue |
 | Slideshow | Camera stops at every key | `K.flow` for the travel |
