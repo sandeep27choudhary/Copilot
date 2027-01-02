@@ -1,0 +1,8 @@
+.venv/
+.blendshot/
+__pycache__/
+.pytest_cache/
+*.mp4
+*.blend
+*.sheet.png
+*.still.png
