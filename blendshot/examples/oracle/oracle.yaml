@@ -1,0 +1,69 @@
+# Sources: Oracle 10-K for fiscal 2026 (year to 31 May 2026) and press reports of it; Business Insider, Sept 2026.
+# Font: Inter (SIL Open Font License 1.1, rsms.me/inter). Soundtrack: original, made by beat.py.
+size: 1080x1920
+fps: 24
+look: night
+font: Inter-ExtraBold.otf
+audio: beat.wav
+shots:
+- name: hook
+  time: 3
+  camera: {view: front, orbit: 24, push: 0.1, zoom: 0.9}
+  things:
+  - {text: ORACLE, mat: white glow 1, at: [0, 0, 5.1], size: 1.1, in: pop}
+  - {text: "21,000", mat: red glow 2, at: [0, 0, 3.6], size: 1.5, letters: true, in: drop, wait: 0.3}
+  - {text: JOBS GONE, mat: white glow 1, at: [0, 0, 2.3], size: 0.85, in: rise, wait: 0.9}
+  - {text: IN ONE YEAR, mat: yellow glow 1, at: [0, 0, 1.3], size: 0.6, in: rise, wait: 1.2}
+- name: people   # 162 pawns = 162,000 staff; the 21 red ones leave, 141 stay
+  time: 4
+  look: studio
+  python: leave.py
+  camera: {from: [-2, -17, 13], to: [1.5, -15.5, 12], aim: [0, 0.6, 1]}
+  things:
+  - {text: "162K → 141K", mat: white glow 1, at: [0, 7, 3.3], size: 1.15, in: pop}
+  - {text: 1 PAWN = 1000 PEOPLE, mat: yellow glow 1, at: [0, 7, 2.0], size: 0.55, in: pop, wait: 0.3}
+  - {cylinder: white matte, grid: [9, 15], gap: 0.6, at: [0, 1.3], size: [0.34, 0.34, 0.5]}
+  - {ball: white matte, grid: [9, 15], gap: 0.6, at: [0, 1.3, 0.62], size: 0.32}
+  - {cylinder: white matte, grid: [2, 3], gap: 0.6, at: [-2.1, -4.1], size: [0.34, 0.34, 0.5]}
+  - {ball: white matte, grid: [2, 3], gap: 0.6, at: [-2.1, -4.1, 0.62], size: 0.32}
+  - {name: gone_body, cylinder: red glow 1.5, grid: [7, 3], gap: 0.6, at: [0.6, -4.1], size: [0.34, 0.34, 0.5]}
+  - {name: gone_head, ball: red glow 1.5, grid: [7, 3], gap: 0.6, at: [0.6, -4.1, 0.62], size: 0.32}
+  - {text: "21,000 OUT", mat: red glow 2, at: [0.5, -4.3, 0.45], size: 0.75, in: rise, wait: 2.6}
+- name: spending   # bar heights are to scale: 21.2 and 55.7
+  time: 4
+  look: neon
+  camera: {view: front, orbit: 26}
+  things:
+  - {text: BUILDING AI, mat: white glow 1, at: [0, 0, 7.6], size: 0.7, in: pop}
+  - {text: DATA CENTERS, mat: white glow 1, at: [0, 0, 6.9], size: 0.7, in: pop, wait: 0.2}
+  - {box: white matte, at: [-1.2, 0, 0.01], size: [1.3, 1, 0.02], keys: {0.4: {at: [-1.2, 0, 0.01], size: [1.3, 1, 0.02]}, 1.2: {at: [-1.2, 0, 0.95], size: [1.3, 1, 1.9]}}}
+  - {box: cyan glow 1, at: [1.2, 0, 0.01], size: [1.3, 1, 0.02], keys: {1.2: {at: [1.2, 0, 0.01], size: [1.3, 1, 0.02]}, 2.4: {at: [1.2, 0, 2.5], size: [1.3, 1, 5]}}}
+  - {text: $21B, mat: white glow 1, at: [-1.2, 0, 2.35], size: 0.75, in: pop, wait: 1}
+  - {text: $56B, mat: cyan glow 2, at: [1.2, 0, 5.5], size: 0.85, in: pop, wait: 2.2}
+  - {text: "2025", mat: black matte, at: [-1.2, -0.55, 0.4], size: 0.45, depth: 0.05, in: pop, wait: 1.1}
+  - {text: "2026", mat: black matte, at: [1.2, -0.55, 0.4], size: 0.45, depth: 0.05, in: pop, wait: 1.3}
+- name: debt
+  time: 4
+  camera: {view: front, orbit: 20, push: 0.08}
+  things:
+  - {text: $43B, mat: gold glow 1.5, at: [0, 0, 4.6], size: 2, letters: true, in: drop}
+  - {text: NEW DEBT, mat: white glow 1, at: [0, 0, 3.2], size: 0.95, in: rise, wait: 0.5}
+  - {text: IN ONE YEAR, mat: white glow 1, at: [0, 0, 2.3], size: 0.6, in: rise, wait: 0.8}
+  - {disc: gold, grid: [3, 3, 7], gap: 0.72, at: [0, -1.5, 2], size: [0.7, 0.7, 1.4], rot: [25, 15, 0], physics: fall}
+- name: again
+  time: 3
+  camera: {view: low, orbit: 24}
+  things:
+  - {text: THEN, mat: white glow 1, at: [0, 0, 4.4], size: 0.9, in: pop}
+  - {text: MORE CUTS, mat: red glow 2, at: [0, 0, 3.2], size: 1, in: near, wait: 0.3}
+  - {text: SEPT 2026, mat: yellow glow 1, at: [0, 0, 2.2], size: 0.7, in: rise, wait: 0.7}
+- name: outro
+  time: 3
+  look: neon
+  fade: 0.25
+  camera: {view: front, orbit: 20, push: 0.1, zoom: 0.9}
+  things:
+  - {text: WHO PAYS, mat: white glow 1, at: [0, 0, 4.9], size: 0.9, in: pop}
+  - {text: "FOR AI?", mat: cyan glow 2, at: [0, 0, 3.8], size: 1.1, in: pop, wait: 0.3}
+  - {text: DUHOPS, mat: yellow glow 1.5, at: [0, 0, 2], size: 1, letters: true, in: rise, wait: 0.8}
+  - {text: FOLLOW FOR MORE, mat: white glow 1, at: [0, 0, 1.1], size: 0.42, in: rise, wait: 1.2}

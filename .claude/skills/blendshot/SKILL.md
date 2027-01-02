@@ -33,7 +33,7 @@ shots:
   - {name: gem, ball: gold, at: [2, 0], in: pop, wait: 0.5}
 ```
 
-**Shapes** (about 1 unit at `size: 1`): `box ball cylinder cone ring disc` take a material: `{box: red glossy}`. `text: words`, `image: a.png`, `model: a.glb` (also .gltf .obj). `mat:` colours text and models.
+**Shapes** (about 1 unit at `size: 1`): `box ball cylinder cone ring disc` take a material: `{box: red glossy}`. `text: words`, `image: a.png`, `model: a.glb` (also .gltf .obj). `mat:` colours text and models.  Quote text that contains punctuation or is a number: `{text: "WHY?"}`.
 
 **Materials**: `<colour> <finish>`. Colours: names or quoted `"#ff8800"`; gold silver copper chrome are metals. Finishes: matte glossy metal brushed glass glow car marble wood. `cyan glow 6` sets brightness (default 2; high values turn white). A list cycles through copies.
 
