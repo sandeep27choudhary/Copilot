@@ -1,4 +1,4 @@
-"""Original soundtrack for oracle.yaml: writes beat.wav (pulse, bass, hits on every cut)."""
+"""Original beat for oracle.yaml: writes beat.wav (pulse, bass, hits on every cut)."""
 import wave
 from pathlib import Path
 

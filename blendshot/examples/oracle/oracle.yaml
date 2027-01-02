@@ -1,10 +1,10 @@
 # Sources: Oracle 10-K for fiscal 2026 (year to 31 May 2026) and press reports of it; Business Insider, Sept 2026.
-# Font: Inter (SIL Open Font License 1.1, rsms.me/inter). Soundtrack: original, made by beat.py.
+# Font: Inter (SIL Open Font License 1.1). Sound: beat.py makes the beat, voice.py adds the Hinglish voice (Kokoro, Apache 2.0).
 size: 1080x1920
 fps: 24
 look: night
 font: Inter-ExtraBold.otf
-audio: beat.wav
+audio: mix.wav
 shots:
 - name: hook
   time: 3
